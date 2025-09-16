@@ -1,0 +1,50 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class arm : MonoBehaviour
+{
+    public GameObject player;
+    private bool m_FacingRight = true;
+    private SpriteRenderer mySpriteRender;
+    private void Awake()
+    {
+        mySpriteRender = GetComponent<SpriteRenderer>();
+    }
+    private void FixedUpdate()
+{
+	//Arm Rotation
+		Vector3 difference = Camera.main.ScreenToWorldPoint(Input.mousePosition) - transform.position;
+		float rotationZ = Mathf.Atan2(difference.y, difference.x) * Mathf.Rad2Deg;
+
+		
+		// also check if you are facing the other way
+		// so you do not call Flip() when you dont need to
+		if (Mathf.Abs(rotationZ) > 90f && m_FacingRight) {
+				Flip();
+		}
+		else if (Mathf.Abs(rotationZ) < 90f && !m_FacingRight) {
+				Flip();
+		}
+
+		// Since your player's local scale is fliped
+		// you'll need to adjust the rotation too
+		if (!m_FacingRight) {
+			rotationZ += 180;
+		}
+
+		// lastly apply the rotation
+		transform.rotation = Quaternion.Euler(0f, 0f, rotationZ);
+	}
+    private void Flip()
+{
+// Switch the way the player is labelled as facing.
+m_FacingRight = !m_FacingRight;
+
+// Multiply the player's x local scale by -1.
+Vector3 theScale = player.transform.localScale;
+theScale.x *= -1;
+player.transform.localScale = theScale;
+}
+}
